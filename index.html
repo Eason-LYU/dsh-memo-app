@@ -318,7 +318,7 @@
 
 <script>
 'use strict';
-const APP_VER = '1.64 · 2026-11-16 21:10';
+const APP_VER = '1.65 · 2026-11-29 18:20';
 const APP_SHORT = 'v' + APP_VER.split(' ')[0];
 // 固定 key：以后加版本不再清空配置。旧的 v1/v2/v3 key 会自动迁移一次。
 const LS = 'alan.cfg.v1';
@@ -736,6 +736,19 @@ function renderRich(node, text){
         }catch{}
       });
     }
+    // 可见文字的硬不变量：渲染完必须至少保住原文 70% 的字，否则退回纯文本
+    try{
+      const norm = (s) => String(s || '').replace(/[\s`*_#>|\-]/g, '');
+      const want = norm(text).length;
+      const got = norm(node.textContent).length;
+      if (want > 200 && got < want * 0.7){
+        node.classList.remove('rendered');
+        node.textContent = text;
+        alog('render.fallback', { want, got });
+      } else if (want > 200){
+        alog('render.final', { want, got });
+      }
+    }catch{}
   }catch(e){ node.classList.remove('rendered'); node.textContent = text; }
 }
 let renderTimer = null, renderTarget = null, renderText = '';
